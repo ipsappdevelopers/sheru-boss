@@ -1,20 +1,14 @@
 # Sheru Boss: Car Cash Run
 
-v2. Idle tycoon concept drop chesam. Ippudu simple car runner game.
+v3. World ni perspective 3D city ga marcham. Character/car 2D lone untundi.
+
+## v3 lo em marindi
+- Camera car venaka nunchi chusinattu road horizon varaku kanipistundi
+- Rendu vaipula buildings, street lights, trees, billboards daggariki vastayi
+- Sky, sun, clouds, distant skyline
+- Cash, diamonds, cones dooram lo chinnaga, daggariki vache koddi peddaga kanipistayi
+- Car rear view, Sheru head clear ga, lane marchinappudu car tilt avutundi
+- Save, shop, prices anni v2 lage untayi. Progress reset avvadu
 
 ## Game loop
-1. Sheru car lo road meeda velthadu
-2. Madhyalo cash, diamonds collect chestadu
-3. Aa cash tho cars, battalu (outfits), rich items kontadu
-4. Rich items valla cash value perugutundi, kottha car valla speed + magnet perugutundi
-
-## Controls
-Finger drag chesi car left/right move cheyyali. Cones tagilithe speed taggutundi, konchem cash potundi.
-
-## Files
-- index.html screens
-- style.css design
-- game.js game logic + shop
-- assets/ images
-- GAME_SPEC.md plan
-- TASKS.md Muse tasks
+Drive -> cash/diamonds collect -> cars, battalu, rich items konali -> speed, magnet, cash value perugutayi

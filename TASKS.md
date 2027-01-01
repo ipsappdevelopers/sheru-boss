@@ -3,13 +3,13 @@
 Muse ki okko task matrame ivvandi.
 
 ## Task 1: Traffic cars
-Road meeda opposite nunchi vache traffic cars add cheyyi. Tagilithe crash. Cones lane lone ravali, anni lanes block avvakudadu.
+Road meeda traffic cars add cheyyi, perspective size tho. Tagilithe crash. Anni lanes block avvakudadu.
 
-## Task 2: Levels
-Distance batti level system: 500m ki level up, speed, cash value perugutundi. Level up popup.
+## Task 2: Day/night
+Distance batti day, evening, night marchali. Night lo street lights glow, car headlights.
 
-## Task 3: Sound
-Engine sound, cash collect sound, crash sound. Mute button.
+## Task 3: Levels
+500m ki level up, speed, cash value perugutundi. Level up popup.
 
 ## Task 4: Android wrap
 Ee web game ni Android app ga wrap cheyyadaniki best free method plan cheppu.
