@@ -158,9 +158,9 @@ faceImg.src = 'assets/sheru-face.jpg';
 const BUILDING_COLORS = ['#f2c48d','#d98c6a','#9db8d2','#c9a0c0','#8fb996','#e6d7b8','#b08968','#7fb3b0'];
 const SIGNS = ['🍵','🏨','🛒','💎','🍔','🏦','👑','🚗'];
 let running = false, lastTime = 0;
-let player, entities, buildings, decors, popups;
+let player, entities, buildings, decors, popups, traffic;
 let distance, runCash, zSpeed, worldPos, cloudX;
-let cashTimer, diamondTimer, coneTimer, buildingTimer, decorTimer;
+let cashTimer, diamondTimer, coneTimer, buildingTimer, decorTimer, trafficTimer, lastPhase;
 let shake, invuln, slowTimer, saveTick, seedCounter, decorCounter;
 
 function project(lane, z) {
@@ -206,7 +206,7 @@ function spawnBuilding(z, side) {
 }
 function spawnDecor(z, side) {
   decorCounter++;
-  const types = ['light','tree','billboard','light','tree'];
+  const types = ['light','tree','billboard','light','parked','tree','fence'];
   decors.push({ z:z, side:side, offset:side * 1.72, type:types[decorCounter % types.length], seed:decorCounter });
 }
 function spawnEntity(type) {
@@ -218,16 +218,34 @@ function spawnEntity(type) {
   }
 }
 
+const TRAFFIC_COLORS = ['#2470ff','#f2f2f2','#ffb020','#7b4dff','#18a058','#e84a7f','#5a6b7a'];
+function spawnTraffic() {
+  const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
+  for (const lane of lanes) {
+    const sameLane = traffic.some(t => t.lane === lane && t.z > 118);
+    const wall = traffic.filter(t => t.z > 132).length >= 2;
+    if (sameLane || wall) continue;
+    const roll = Math.random();
+    const kind = roll < 0.22 ? 'auto' : roll < 0.38 ? 'truck' : 'car';
+    traffic.push({
+      kind:kind, lane:lane, z:155, counted:false,
+      color: kind === 'auto' ? '#18a058' : TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)],
+      speed: kind === 'truck' ? 6.5 + Math.random() * 1.5 : kind === 'auto' ? 7.5 + Math.random() * 1.5 : 9 + Math.random() * 3
+    });
+    return;
+  }
+}
+
 function startGame() {
   player = { lane:0, targetLane:0 };
-  entities = []; buildings = []; decors = []; popups = [];
+  entities = []; buildings = []; decors = []; popups = []; traffic = [];
   distance = 0; runCash = 0; zSpeed = 0; worldPos = 0; cloudX = 0;
   cashTimer = 0.4; diamondTimer = 5; coneTimer = 1.8;
-  buildingTimer = 1; decorTimer = 0.8;
+  buildingTimer = 0.85; decorTimer = 0.65; trafficTimer = 2.2; lastPhase = 'Day';
   shake = 0; invuln = 0; slowTimer = 0; saveTick = 0;
   seedCounter = Math.floor(Math.random() * 100); decorCounter = 0;
-  for (let z = 18; z <= 150; z += 26) { spawnBuilding(z, -1); spawnBuilding(z + 13, 1); }
-  for (let z = 12; z <= 150; z += 24) { spawnDecor(z, -1); spawnDecor(z + 12, 1); }
+  for (let z = 16; z <= 150; z += 19) { spawnBuilding(z, -1); spawnBuilding(z + 9, 1); }
+  for (let z = 10; z <= 150; z += 18) { spawnDecor(z, -1); spawnDecor(z + 9, 1); }
   showScreen('game');
   running = true;
   lastTime = performance.now();
@@ -261,12 +279,13 @@ function update(dt) {
   player.lane = Math.max(-1.15, Math.min(1.15, player.lane));
 
   cashTimer -= dt; diamondTimer -= dt; coneTimer -= dt;
-  buildingTimer -= dt; decorTimer -= dt;
+  buildingTimer -= dt; decorTimer -= dt; trafficTimer -= dt;
   if (cashTimer <= 0) { spawnEntity('cash'); cashTimer = 0.85; }
   if (diamondTimer <= 0) { spawnEntity('diamond'); diamondTimer = 6.5 + Math.random() * 4; }
-  if (coneTimer <= 0) { spawnEntity('cone'); coneTimer = Math.max(0.95, 1.55 - distance / 4000); }
-  if (buildingTimer <= 0) { spawnBuilding(155, Math.random() < 0.5 ? -1 : 1); buildingTimer = 1.05; }
-  if (decorTimer <= 0) { spawnDecor(155, Math.random() < 0.5 ? -1 : 1); decorTimer = 0.85; }
+  if (coneTimer <= 0) { spawnEntity('cone'); coneTimer = Math.max(1.3, 2.0 - distance / 5000); }
+  if (buildingTimer <= 0) { spawnBuilding(155, -1); spawnBuilding(164, 1); buildingTimer = 0.85; }
+  if (decorTimer <= 0) { spawnDecor(155, Math.random() < 0.5 ? -1 : 1); decorTimer = 0.65; }
+  if (trafficTimer <= 0) { spawnTraffic(); trafficTimer = Math.max(1.15, 2.1 - distance / 5000) + Math.random() * 0.6; }
 
   buildings = buildings.filter(b => { b.z -= zSpeed * dt; return b.z > -18; });
   decors = decors.filter(d => { d.z -= zSpeed * dt; return d.z > -12; });
@@ -281,6 +300,32 @@ function update(dt) {
     if (e.z <= 3 && e.z > -7 && Math.abs(e.lane - player.lane) < 0.55) { collect(e); return false; }
     return e.z > -9;
   });
+
+  traffic = traffic.filter(t => {
+    t.z -= Math.max(4, zSpeed - t.speed) * dt;
+    if (!t.counted && t.z < 2) {
+      t.counted = true;
+      const gap = Math.abs(t.lane - player.lane);
+      if (gap >= 0.58 && gap < 1.08 && invuln <= 0) {
+        state.cash += 50; runCash += 50;
+        popups.push({ x:CENTER + player.lane * 115, y:PLAYER_Y - 135, text:'Near miss +₹50', color:'#ffd75e', life:1 });
+        beep(1040);
+        updateTop();
+      }
+    }
+    if (t.z <= 4 && t.z > -8 && Math.abs(t.lane - player.lane) < 0.58) {
+      crashTraffic(t);
+      return false;
+    }
+    return t.z > -12;
+  });
+
+  const phase = skyState().label;
+  if (phase !== lastPhase && distance > 30) {
+    lastPhase = phase;
+    const icons = { Day:'☀️ Day', Evening:'🌇 Evening', Night:'🌙 Night', Morning:'🌅 Morning' };
+    popups.push({ x:CENTER, y:150, text:icons[phase] || phase, color:'#ffffff', life:1.6 });
+  }
   popups = popups.filter(p => { p.y -= 55 * dt; p.life -= dt; return p.life > 0; });
 
   $('distText').textContent = fmt(distance);
@@ -293,7 +338,7 @@ function collect(e) {
   if (e.type === 'cash') {
     const value = Math.round(100 * cashMultiplier() / 10) * 10;
     state.cash += value; runCash += value;
-    popups.push({ x:p.x, y:p.y - 50, text:'+₹' + fmt(value), color:'#8dff6a', life:0.9 });
+    popups.push({ x:p.x + (Math.random() * 40 - 20), y:p.y - 50 - popups.length * 14, text:'+₹' + fmt(value), color:'#8dff6a', life:0.9 });
     beep(880);
     updateTop();
   } else if (e.type === 'diamond') {
@@ -312,20 +357,78 @@ function collect(e) {
   }
 }
 
+function crashTraffic(t) {
+  if (invuln > 0) return;
+  invuln = 1.4; slowTimer = 1.1; shake = 15;
+  const penalty = Math.min(runCash, 500);
+  state.cash -= penalty; runCash -= penalty;
+  popups.push({ x:CENTER + player.lane * 115, y:PLAYER_Y - 140,
+                text: penalty > 0 ? 'CRASH -₹' + fmt(penalty) : 'CRASH!', color:'#ff7a6a', life:1.2 });
+  beep(140);
+  setTimeout(() => beep(220), 90);
+  if (navigator.vibrate) navigator.vibrate(140);
+  updateTop();
+}
+function mixHex(a, b, f) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const r = Math.round((pa >> 16) + ((pb >> 16) - (pa >> 16)) * f);
+  const g = Math.round(((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * f);
+  const bl = Math.round((pa & 255) + ((pb & 255) - (pa & 255)) * f);
+  return 'rgb(' + r + ',' + g + ',' + bl + ')';
+}
+function skyState() {
+  const cycle = 2400;
+  const d = ((distance || 0) % cycle + cycle) % cycle;
+  const keys = [
+    { d:0,    label:'Day',     top:'#5db9f5', mid:'#bfe7ff', bot:'#ffe3b3', night:0,    sunY:58 },
+    { d:650,  label:'Day',     top:'#5db9f5', mid:'#bfe7ff', bot:'#ffe3b3', night:0,    sunY:78 },
+    { d:950,  label:'Evening', top:'#3b4a8f', mid:'#f28c5a', bot:'#ffd29b', night:0.35, sunY:152 },
+    { d:1250, label:'Night',   top:'#07142e', mid:'#12294d', bot:'#27406b', night:1,    sunY:235 },
+    { d:1850, label:'Night',   top:'#07142e', mid:'#12294d', bot:'#27406b', night:1,    sunY:235 },
+    { d:2150, label:'Morning', top:'#6a7fc0', mid:'#f2a56b', bot:'#ffe0b3', night:0.3,  sunY:148 },
+    { d:2400, label:'Day',     top:'#5db9f5', mid:'#bfe7ff', bot:'#ffe3b3', night:0,    sunY:58 }
+  ];
+  let i = 0;
+  while (i < keys.length - 2 && d > keys[i + 1].d) i++;
+  const a = keys[i], b = keys[i + 1];
+  const f = Math.max(0, Math.min(1, (d - a.d) / (b.d - a.d)));
+  return {
+    label: f < 0.5 ? a.label : b.label,
+    top: mixHex(a.top, b.top, f), mid: mixHex(a.mid, b.mid, f), bot: mixHex(a.bot, b.bot, f),
+    night: a.night + (b.night - a.night) * f,
+    sunY: a.sunY + (b.sunY - a.sunY) * f
+  };
+}
+
 function drawSky() {
+  const sky = skyState();
   const g = ctx.createLinearGradient(0, 0, 0, HORIZON + 30);
-  g.addColorStop(0, '#5db9f5');
-  g.addColorStop(0.7, '#bfe7ff');
-  g.addColorStop(1, '#ffe3b3');
+  g.addColorStop(0, sky.top);
+  g.addColorStop(0.7, sky.mid);
+  g.addColorStop(1, sky.bot);
   ctx.fillStyle = g;
   ctx.fillRect(-12, 0, W + 24, HORIZON + 30);
+  // stars at night
+  if (sky.night > 0.25) {
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * sky.night) + ')';
+    for (let i = 0; i < 55; i++) {
+      const sx = rnd(i + 300) * W, sy = rnd(i + 400) * 150;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+    ctx.fillStyle = '#f4f1de';
+    ctx.beginPath(); ctx.arc(58, 52, 19, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = sky.top;
+    ctx.beginPath(); ctx.arc(68, 46, 16, 0, Math.PI * 2); ctx.fill();
+  }
   // sun
-  ctx.fillStyle = 'rgba(255,214,90,.45)';
-  ctx.beginPath(); ctx.arc(352, 58, 40, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffd65a';
-  ctx.beginPath(); ctx.arc(352, 58, 25, 0, Math.PI * 2); ctx.fill();
+  if (sky.sunY < HORIZON + 10) {
+    ctx.fillStyle = 'rgba(255,180,80,.45)';
+    ctx.beginPath(); ctx.arc(352, sky.sunY, 40, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = sky.night > 0.15 ? '#ff9a3c' : '#ffd65a';
+    ctx.beginPath(); ctx.arc(352, sky.sunY, 25, 0, Math.PI * 2); ctx.fill();
+  }
   // clouds
-  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.fillStyle = 'rgba(' + Math.round(255 - 120 * sky.night) + ',' + Math.round(255 - 110 * sky.night) + ',' + Math.round(255 - 80 * sky.night) + ',.92)';
   [[40,52,1],[170,34,0.75],[270,78,0.9],[90,105,0.6]].forEach(c => {
     const cx = ((c[0] + cloudX) % 480) - 30, cy = c[1], s = c[2];
     ctx.beginPath();
@@ -336,19 +439,27 @@ function drawSky() {
   });
   // distant skyline
   const shift = -player.lane * 9;
-  ctx.fillStyle = 'rgba(105,145,185,.75)';
+  ctx.fillStyle = mixHex('#6991b9', '#0d1d38', sky.night);
   let x = -20 + shift;
   for (let i = 0; x < W + 30; i++) {
     const bw = 26 + rnd(i + 50) * 34;
     const bh = 42 + rnd(i + 90) * 78;
     ctx.fillRect(x, HORIZON - bh, bw, bh);
+    if (sky.night > 0.3) {
+      ctx.fillStyle = 'rgba(255,233,163,' + sky.night + ')';
+      for (let wy = 0; wy < 4; wy++) {
+        if (rnd(i * 9 + wy) > 0.45) ctx.fillRect(x + 5 + rnd(i + wy * 3) * (bw - 12), HORIZON - bh + 8 + wy * 16, 4, 5);
+      }
+      ctx.fillStyle = mixHex('#6991b9', '#0d1d38', sky.night);
+    }
     x += bw + 5;
   }
 }
 function drawGroundAndRoad() {
-  ctx.fillStyle = '#9c8b74';
+  const night = skyState().night;
+  ctx.fillStyle = mixHex('#8f9a6a', '#1c2733', night);
   ctx.fillRect(-12, HORIZON, W + 24, H - HORIZON);
-  ctx.fillStyle = '#7d9b5e';
+  ctx.fillStyle = mixHex('#7d9b5e', '#16241c', night);
   ctx.fillRect(-12, HORIZON, W + 24, 14);
   const segLen = 12;
   const offset = worldPos % segLen;
@@ -360,12 +471,12 @@ function drawGroundAndRoad() {
     const yNear = i === 0 ? H + 4 : pN.y;
     const halfNear = i === 0 ? 205 : pN.half;
     // sidewalk strip
-    ctx.fillStyle = (i + baseSeg) % 2 === 0 ? '#a89478' : '#97836a';
-    poly([[CENTER - halfNear - 34 * pN.size, yNear],[CENTER + halfNear + 34 * pN.size, yNear],
-          [CENTER + pF.half + 34 * pF.size, pF.y],[CENTER - pF.half - 34 * pF.size, pF.y]]);
+    ctx.fillStyle = (i + baseSeg) % 2 === 0 ? mixHex('#b3a284', '#2c3542', night) : mixHex('#a08a6c', '#252e3a', night);
+    poly([[CENTER - halfNear - 62 * pN.size, yNear],[CENTER + halfNear + 62 * pN.size, yNear],
+          [CENTER + pF.half + 62 * pF.size, pF.y],[CENTER - pF.half - 62 * pF.size, pF.y]]);
     ctx.fill();
     // road strip
-    ctx.fillStyle = (i + baseSeg) % 2 === 0 ? '#33333a' : '#2c2c33';
+    ctx.fillStyle = (i + baseSeg) % 2 === 0 ? mixHex('#33333a', '#1d2129', night) : mixHex('#2c2c33', '#181c24', night);
     poly([[CENTER - halfNear, yNear],[CENTER + halfNear, yNear],
           [CENTER + pF.half, pF.y],[CENTER - pF.half, pF.y]]);
     ctx.fill();
@@ -397,16 +508,17 @@ function drawBuilding(b) {
   const x = p.x - w / 2, y = p.y - h;
   const shiftX = -b.side * w * 0.22, shiftY = -h * 0.055;
   // side face
-  ctx.fillStyle = shade(b.color, 0.68);
+  const night = skyState().night;
+  ctx.fillStyle = shade(b.color, 0.68 - 0.28 * night);
   const edgeX = b.side > 0 ? x : x + w;
   poly([[edgeX, y],[edgeX + shiftX, y + shiftY],[edgeX + shiftX, p.y + shiftY],[edgeX, p.y]]);
   ctx.fill();
   // roof
-  ctx.fillStyle = shade(b.color, 1.12);
+  ctx.fillStyle = shade(b.color, 1.12 - 0.45 * night);
   poly([[x, y],[x + shiftX, y + shiftY],[x + w + shiftX, y + shiftY],[x + w, y]]);
   ctx.fill();
   // front face
-  ctx.fillStyle = b.color;
+  ctx.fillStyle = shade(b.color, 1 - 0.42 * night);
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = 'rgba(0,0,0,.18)';
   ctx.lineWidth = 1;
@@ -418,7 +530,7 @@ function drawBuilding(b) {
     const ww = w / cols, wh = h / rows;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const lit = rnd(b.seed * 31 + r * 7 + c * 13) > 0.62;
+        const lit = rnd(b.seed * 31 + r * 7 + c * 13) > 0.62 - 0.38 * night;
         ctx.fillStyle = lit ? '#ffe9a3' : 'rgba(38,64,92,.75)';
         ctx.fillRect(x + c * ww + ww * 0.22, y + r * wh + wh * 0.2, ww * 0.56, wh * 0.55);
       }
@@ -443,8 +555,9 @@ function drawDecor(d) {
     ctx.lineWidth = Math.max(1, 5 * s);
     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, topY); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(p.x, topY); ctx.lineTo(p.x - d.side * 30 * s, topY + 4 * s); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,224,130,.4)';
-    ctx.beginPath(); ctx.arc(p.x - d.side * 32 * s, topY + 6 * s, 15 * s, 0, Math.PI * 2); ctx.fill();
+    const night = skyState().night;
+    ctx.fillStyle = 'rgba(255,224,130,' + (0.25 + 0.5 * night) + ')';
+    ctx.beginPath(); ctx.arc(p.x - d.side * 32 * s, topY + 6 * s, (15 + 17 * night) * s, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffe082';
     ctx.beginPath(); ctx.arc(p.x - d.side * 32 * s, topY + 6 * s, 6.5 * s, 0, Math.PI * 2); ctx.fill();
   } else if (d.type === 'tree') {
@@ -457,6 +570,19 @@ function drawDecor(d) {
     });
     ctx.fillStyle = '#43a047';
     ctx.beginPath(); ctx.arc(p.x - 8 * s, p.y - 92 * s, 22 * s, 0, Math.PI * 2); ctx.fill();
+  } else if (d.type === 'parked') {
+    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * s, 30 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.font = Math.round(48 * s) + 'px Arial';
+    ctx.fillText(d.seed % 2 === 0 ? '🛵' : '🚕', p.x, p.y);
+  } else if (d.type === 'fence') {
+    ctx.strokeStyle = mixHex('#5a4632', '#141a22', skyState().night);
+    ctx.lineWidth = Math.max(1, 4 * s);
+    [-34, 0, 34].forEach(off => {
+      ctx.beginPath(); ctx.moveTo(p.x + off * s, p.y); ctx.lineTo(p.x + off * s, p.y - 34 * s); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(p.x - 42 * s, p.y - 30 * s); ctx.lineTo(p.x + 42 * s, p.y - 30 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x - 42 * s, p.y - 15 * s); ctx.lineTo(p.x + 42 * s, p.y - 15 * s); ctx.stroke();
   } else {
     const bw = 98 * s, bh = 54 * s, by = p.y - 138 * s;
     ctx.strokeStyle = '#3a3f46';
@@ -509,6 +635,70 @@ function drawEntity(e) {
     ctx.fillRect(p.x - w * 0.62, p.y - 5 * s, w * 1.24, 7 * s);
   }
 }
+function drawTraffic(t) {
+  const p = project(t.lane, t.z);
+  const s = p.size;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.fillStyle = 'rgba(0,0,0,.42)';
+  ctx.beginPath(); ctx.ellipse(0, 8 * s, 56 * s, 11 * s, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#111';
+  if (t.kind === 'truck') {
+    rr(-52 * s, -18 * s, 17 * s, 30 * s, 5 * s); ctx.fill();
+    rr(35 * s, -18 * s, 17 * s, 30 * s, 5 * s); ctx.fill();
+    ctx.fillStyle = shade(t.color, 0.92);
+    rr(-54 * s, -118 * s, 108 * s, 104 * s, 8 * s); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, 2.5 * s);
+    rr(-46 * s, -110 * s, 92 * s, 72 * s, 6 * s); ctx.stroke();
+    if (s > 0.3) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold ' + Math.round(14 * s) + 'px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('HORN', 0, -82 * s);
+      ctx.fillText('OK PLEASE', 0, -60 * s);
+    }
+    ctx.fillStyle = '#222';
+    rr(-54 * s, -26 * s, 108 * s, 16 * s, 5 * s); ctx.fill();
+  } else if (t.kind === 'auto') {
+    rr(-38 * s, -10 * s, 14 * s, 24 * s, 5 * s); ctx.fill();
+    rr(24 * s, -10 * s, 14 * s, 24 * s, 5 * s); ctx.fill();
+    ctx.fillStyle = '#f5b921';
+    rr(-42 * s, -72 * s, 84 * s, 34 * s, 16 * s); ctx.fill();
+    ctx.fillStyle = t.color;
+    rr(-46 * s, -46 * s, 92 * s, 52 * s, 14 * s); ctx.fill();
+    ctx.fillStyle = '#18222e';
+    rr(-32 * s, -66 * s, 64 * s, 24 * s, 10 * s); ctx.fill();
+    if (s > 0.35) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold ' + Math.round(15 * s) + 'px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('AUTO', 0, -14 * s);
+    }
+  } else {
+    rr(-56 * s, -8 * s, 17 * s, 30 * s, 6 * s); ctx.fill();
+    rr(39 * s, -8 * s, 17 * s, 30 * s, 6 * s); ctx.fill();
+    ctx.fillStyle = t.color;
+    rr(-54 * s, -46 * s, 108 * s, 56 * s, 16 * s); ctx.fill();
+    ctx.fillStyle = '#18222e';
+    rr(-40 * s, -76 * s, 80 * s, 38 * s, 14 * s); ctx.fill();
+    ctx.fillStyle = shade(t.color, 1.05);
+    rr(-42 * s, -84 * s, 84 * s, 15 * s, 7 * s); ctx.fill();
+    ctx.fillStyle = 'rgba(160,215,255,.45)';
+    poly([[-32 * s, -72 * s], [-6 * s, -72 * s], [-20 * s, -44 * s], [-36 * s, -44 * s]]);
+    ctx.fill();
+  }
+  const tw = t.kind === 'auto' ? 34 : 46;
+  ctx.fillStyle = 'rgba(255,60,50,.45)';
+  rr((-tw - 4) * s, -24 * s, 30 * s, 15 * s, 6 * s); ctx.fill();
+  rr((tw - 26) * s, -24 * s, 30 * s, 15 * s, 6 * s); ctx.fill();
+  ctx.fillStyle = '#ff3b30';
+  rr(-tw * s, -22 * s, 24 * s, 11 * s, 5 * s); ctx.fill();
+  rr((tw - 24) * s, -22 * s, 24 * s, 11 * s, 5 * s); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  rr(-22 * s, -8 * s, 44 * s, 14 * s, 3 * s); ctx.fill();
+  ctx.restore();
+}
+
 function drawCar() {
   const car = myCar(), outfit = myOutfit();
   const x = CENTER + player.lane * 115;
@@ -548,7 +738,7 @@ function drawCar() {
     ctx.fillRect(43, -16, 9, 14);
   }
   // Sheru head
-  const hx = 0, hy = -50, hr = 31;
+  const hx = 0, hy = -56, hr = 28;
   ctx.save();
   ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.clip();
   if (faceImg.complete && faceImg.naturalWidth > 0) {
@@ -569,6 +759,12 @@ function drawCar() {
     ctx.font = '21px Arial'; ctx.textAlign = 'center';
     ctx.fillText('⛓️', hx, hy + hr + 13);
   }
+  ctx.fillStyle = '#151515';
+  rr(-76, -58, 16, 11, 5); ctx.fill();
+  rr(60, -58, 16, 11, 5); ctx.fill();
+  ctx.fillStyle = '#9aa3ad';
+  ctx.beginPath(); ctx.arc(-42, 52, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(42, 52, 6, 0, Math.PI * 2); ctx.fill();
   // taillights + plate
   ctx.fillStyle = '#ff3b30';
   rr(-58, 6, 36, 13, 6); ctx.fill();
@@ -595,12 +791,24 @@ function draw() {
   buildings.forEach(b => drawables.push({ z:b.z, kind:'building', obj:b }));
   decors.forEach(d => drawables.push({ z:d.z, kind:'decor', obj:d }));
   entities.forEach(e => drawables.push({ z:e.z, kind:'entity', obj:e }));
+  traffic.forEach(t => drawables.push({ z:t.z, kind:'traffic', obj:t }));
   drawables.sort((a, b) => b.z - a.z);
   drawables.forEach(d => {
     if (d.kind === 'building') drawBuilding(d.obj);
     else if (d.kind === 'decor') drawDecor(d.obj);
+    else if (d.kind === 'traffic') drawTraffic(d.obj);
     else drawEntity(d.obj);
   });
+  const night = skyState().night;
+  if (night > 0.12) {
+    const cx = CENTER + player.lane * 115;
+    const beam = ctx.createLinearGradient(0, PLAYER_Y, 0, 300);
+    beam.addColorStop(0, 'rgba(255,240,170,' + (0.28 * night) + ')');
+    beam.addColorStop(1, 'rgba(255,240,170,0)');
+    ctx.fillStyle = beam;
+    poly([[cx - 48, PLAYER_Y - 18],[cx + 48, PLAYER_Y - 18],[cx + 105, 295],[cx - 105, 295]]);
+    ctx.fill();
+  }
   drawCar();
   ctx.font = 'bold 22px Arial';
   popups.forEach(p => {

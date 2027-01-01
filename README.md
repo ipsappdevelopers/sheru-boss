@@ -1,14 +1,14 @@
 # Sheru Boss: Car Cash Run
 
-v3. World ni perspective 3D city ga marcham. Character/car 2D lone untundi.
+v4. Traffic + day/night add chesam.
 
-## v3 lo em marindi
-- Camera car venaka nunchi chusinattu road horizon varaku kanipistundi
-- Rendu vaipula buildings, street lights, trees, billboards daggariki vastayi
-- Sky, sun, clouds, distant skyline
-- Cash, diamonds, cones dooram lo chinnaga, daggariki vache koddi peddaga kanipistayi
-- Car rear view, Sheru head clear ga, lane marchinappudu car tilt avutundi
-- Save, shop, prices anni v2 lage untayi. Progress reset avvadu
+## v4 lo em marindi
+- Road meeda traffic: cars, autos, trucks. Tagilithe crash, cash penalty
+- Traffic ni daggaraga dati velthe Near miss +50 bonus
+- Day -> Evening -> Night -> Morning cycle, distance batti marutundi
+- Night lo stars, moon, building windows lights, street light glow, car headlights
+- Road pakkana ekkuva buildings, parked scooter/taxi, fence
+- Save, shop, prices same. Progress reset avvadu
 
 ## Game loop
-Drive -> cash/diamonds collect -> cars, battalu, rich items konali -> speed, magnet, cash value perugutayi
+Drive -> traffic tappinchukuntu cash/diamonds collect -> cars, battalu, rich items konali
