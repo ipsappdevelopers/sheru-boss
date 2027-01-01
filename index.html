@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sheru Boss: Lion Tycoon</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone">
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/sheru-face.jpg" alt="Sheru Boss">
+      <div>
+        <strong>SHERU BOSS</strong>
+        <span id="homeLevel">Lv. 1 Small Restaurant</span>
+      </div>
+    </div>
+    <div class="coins">₹ <span id="coinCount">500</span></div>
+  </header>
+
+  <section id="homeScreen" class="screen active">
+    <div class="hero">
+      <img src="assets/home.jpg" alt="Sheru Boss home">
+      <div class="heroText">
+        <p class="tag">FROM DISH WASHING TO BOSS</p>
+        <h1>LION<br>TYCOON</h1>
+        <p>Restaurant run cheyyi. Cash collect cheyyi. Empire kattuu.</p>
+      </div>
+    </div>
+    <button id="playBtn" class="playBtn">▶ PLAY</button>
+    <div class="homeCards">
+      <div class="miniCard"><span>🍽️</span><strong>Restaurant</strong><small>Income earn cheyyi</small></div>
+      <div class="miniCard"><span>🔨</span><strong>Upgrade</strong><small>Kitchen, staff penchu</small></div>
+      <div class="miniCard"><span>🏆</span><strong>Auction</strong><small>Next update</small></div>
+    </div>
+    <button id="resetBtn" class="resetBtn">Reset save</button>
+  </section>
+
+  <section id="gameScreen" class="screen">
+    <div class="restaurantHero">
+      <img src="assets/restaurant.jpg" alt="Sheru Boss restaurant">
+      <button id="backBtn" class="backBtn">←</button>
+      <div class="placeBox">
+        <span id="levelText">Lv. 1</span>
+        <strong id="placeName">Small Restaurant</strong>
+        <small id="incomeText">₹10 / sec</small>
+      </div>
+    </div>
+
+    <div class="collectBox">
+      <div>
+        <small>Cash ready</small>
+        <strong>₹<span id="pendingText">0</span></strong>
+      </div>
+      <button id="collectBtn">COLLECT</button>
+    </div>
+
+    <div class="progressWrap">
+      <div class="progressLabel"><span>Next upgrade progress</span><span id="progressText">0%</span></div>
+      <div class="progress"><div id="progressFill"></div></div>
+    </div>
+
+    <button id="upgradeBtn" class="upgradeCard">
+      <span class="icon">🍳</span>
+      <span class="grow"><strong>Upgrade Kitchen</strong><small id="upgradeInfo">Lv. 1 → 2, income perugutundi</small></span>
+      <span class="cost">₹<span id="upgradeCost">100</span></span>
+    </button>
+
+    <button id="staffBtn" class="upgradeCard">
+      <span class="icon">🦊</span>
+      <span class="grow"><strong>Hire Staff</strong><small id="staffInfo">Staff 0, okkokkaru +₹6/sec</small></span>
+      <span class="cost">₹<span id="staffCost">150</span></span>
+    </button>
+
+    <button id="auctionBtn" class="auctionCard">
+      <img src="assets/auction.jpg" alt="Auction event">
+      <span class="grow"><strong>Auction Battle</strong><small>Goat Boss, Elephant Boss tho bid battle</small></span>
+      <span class="lock">🔒 NEXT</span>
+    </button>
+  </section>
+
+  <div id="toast"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
