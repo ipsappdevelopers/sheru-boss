@@ -1,24 +1,20 @@
-# Sheru Boss: Lion Tycoon
+# Sheru Boss: Car Cash Run
 
-First playable demo v1. HTML, CSS, JavaScript tho chesina mobile idle tycoon game.
+v2. Idle tycoon concept drop chesam. Ippudu simple car runner game.
 
-## Demo lo emundi
-- Home screen
-- Restaurant screen
-- Cash collect
-- Kitchen upgrade
-- Staff hire
-- Coins save (localStorage)
-- Offline earnings
+## Game loop
+1. Sheru car lo road meeda velthadu
+2. Madhyalo cash, diamonds collect chestadu
+3. Aa cash tho cars, battalu (outfits), rich items kontadu
+4. Rich items valla cash value perugutundi, kottha car valla speed + magnet perugutundi
 
-## Ela play cheyyali
-GitHub Pages enable chesthe `index.html` direct ga open avutundi.
-Settings → Pages → Deploy from a branch → main → / (root) → Save.
+## Controls
+Finger drag chesi car left/right move cheyyali. Cones tagilithe speed taggutundi, konchem cash potundi.
 
 ## Files
-- `index.html` screens
-- `style.css` design
-- `game.js` game logic
-- `assets/` images
-- `GAME_SPEC.md` full game plan
-- `TASKS.md` Muse ki ivvalsina chinna tasks
+- index.html screens
+- style.css design
+- game.js game logic + shop
+- assets/ images
+- GAME_SPEC.md plan
+- TASKS.md Muse tasks

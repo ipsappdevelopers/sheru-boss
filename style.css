@@ -1,53 +1,52 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #090909; color: #fff; }
 .phone { max-width: 430px; min-height: 100dvh; margin: 0 auto; background: linear-gradient(180deg, #17110a, #090909 45%); position: relative; overflow: hidden; }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: rgba(0,0,0,.55); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
-.brand { display: flex; gap: 10px; align-items: center; }
-.brand img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #f5c542; }
-.brand strong { display: block; letter-spacing: 1px; color: #ffd75e; }
-.brand span { font-size: 12px; color: #ddd; }
-.coins { background: #241a08; border: 1px solid #f5c542; color: #ffd75e; font-weight: 800; padding: 9px 12px; border-radius: 999px; }
-.screen { display: none; padding: 14px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(0,0,0,.55); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(8px); }
+.brand { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.brand img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #f5c542; }
+.brand strong { display: block; letter-spacing: 1px; color: #ffd75e; font-size: 14px; white-space: nowrap; }
+.brand span { font-size: 11px; color: #ddd; }
+.pills { display: flex; gap: 6px; }
+.pill { font-weight: 800; padding: 8px 10px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+.pill.cash { background: #123d18; border: 1px solid #25b83a; color: #8dff6a; }
+.pill.gem { background: #0d2a3d; border: 1px solid #35b6ff; color: #9be2ff; }
+.screen { display: none; padding: 12px; }
 .screen.active { display: block; }
-.hero { position: relative; border-radius: 24px; overflow: hidden; min-height: 520px; border: 1px solid rgba(245,197,66,.55); }
+.hero { position: relative; border-radius: 24px; overflow: hidden; min-height: 470px; border: 1px solid rgba(245,197,66,.55); }
 .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.heroText { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 20px 22px; background: linear-gradient(transparent, rgba(0,0,0,.92)); }
-.tag { color: #ffd75e; font-weight: 800; letter-spacing: 2px; font-size: 12px; }
-.heroText h1 { margin: 4px 0; font-size: 58px; line-height: .95; letter-spacing: 1px; }
+.heroText { position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 20px 20px; background: linear-gradient(transparent, rgba(0,0,0,.92)); }
+.tag { color: #ffd75e; font-weight: 800; letter-spacing: 1px; font-size: 12px; }
+.heroText h1 { margin: 4px 0; font-size: 52px; line-height: .95; letter-spacing: 1px; }
 .heroText p { margin: 6px 0; color: #f3ead2; }
-.playBtn { width: 100%; margin: 16px 0 12px; padding: 18px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #ffe27a, #f5a623); color: #241600; font-size: 24px; font-weight: 900; letter-spacing: 2px; box-shadow: 0 8px 24px rgba(245,166,35,.35); }
-.playBtn:active, button:active { transform: scale(.98); }
-.homeCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.playBtn { width: 100%; margin: 14px 0 10px; padding: 18px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #ffe27a, #f5a623); color: #241600; font-size: 24px; font-weight: 900; letter-spacing: 2px; box-shadow: 0 8px 24px rgba(245,166,35,.35); }
+.shopBtn { width: 100%; padding: 15px; border: 1px solid #f5c542; border-radius: 18px; background: #241a08; color: #ffd75e; font-size: 18px; font-weight: 900; letter-spacing: 1px; }
+button:active { transform: scale(.98); }
+.homeCards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
 .miniCard { background: #1d1710; border: 1px solid #3a2c16; border-radius: 16px; padding: 12px 8px; text-align: center; }
 .miniCard span { font-size: 26px; display: block; }
 .miniCard strong { display: block; margin: 6px 0 2px; font-size: 14px; }
 .miniCard small { color: #cbbd9d; font-size: 11px; }
-.resetBtn { display: block; margin: 18px auto 4px; background: transparent; color: #998; border: 0; text-decoration: underline; }
-.restaurantHero { position: relative; height: 360px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(245,197,66,.5); }
-.restaurantHero img { width: 100%; height: 100%; object-fit: cover; }
-.backBtn { position: absolute; top: 12px; left: 12px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid #f5c542; background: rgba(0,0,0,.65); color: #fff; font-size: 22px; }
-.placeBox { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(0,0,0,.72); border: 1px solid rgba(245,197,66,.6); border-radius: 16px; padding: 12px 14px; }
-.placeBox span { color: #ffd75e; font-weight: 800; font-size: 12px; }
-.placeBox strong { display: block; font-size: 24px; margin: 2px 0; }
-.placeBox small { color: #b8ffb0; font-weight: 700; }
-.collectBox { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0; background: linear-gradient(180deg, #2a1e09, #171006); border: 1px solid #f5c542; border-radius: 20px; padding: 14px; }
-.collectBox small { color: #d8c690; display: block; }
-.collectBox strong { font-size: 30px; color: #ffd75e; }
-#collectBtn { border: 0; border-radius: 16px; padding: 16px 20px; background: linear-gradient(180deg, #8dff6a, #25b83a); color: #062b0d; font-weight: 900; font-size: 18px; }
-.progressWrap { margin: 4px 2px 14px; }
-.progressLabel { display: flex; justify-content: space-between; font-size: 12px; color: #d8c690; margin-bottom: 6px; }
-.progress { height: 12px; background: #2a2114; border-radius: 999px; overflow: hidden; }
-#progressFill { height: 100%; width: 0%; background: linear-gradient(90deg, #f5a623, #ffe27a); transition: width .25s; }
-.upgradeCard, .auctionCard { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin: 10px 0; padding: 14px; border-radius: 18px; border: 1px solid #3a2c16; background: #1d1710; color: #fff; }
-.upgradeCard .icon { font-size: 34px; }
-.grow { flex: 1; }
-.grow strong { display: block; font-size: 17px; }
-.grow small { color: #cbbd9d; }
-.cost { background: #123d18; color: #8dff6a; font-weight: 900; padding: 9px 11px; border-radius: 999px; white-space: nowrap; }
-button:disabled { opacity: .55; }
-.auctionCard img { width: 58px; height: 72px; object-fit: cover; border-radius: 12px; }
-.lock { color: #ffd75e; font-weight: 900; font-size: 12px; }
+.bestText { text-align: center; color: #ffd75e; font-weight: 800; min-height: 20px; }
+.howto { color: #cbbd9d; font-size: 13px; line-height: 1.5; text-align: center; }
+.resetBtn { display: block; margin: 14px auto 4px; background: transparent; color: #998; border: 0; text-decoration: underline; }
+.hud { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.hudBtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #f5c542; background: rgba(0,0,0,.65); color: #fff; font-size: 20px; flex: none; }
+.hudBox { flex: 1; text-align: center; background: #1d1710; border: 1px solid #3a2c16; border-radius: 999px; padding: 10px; font-weight: 800; }
+.hudBox.gold { color: #8dff6a; }
+#gameCanvas { width: 100%; height: auto; display: block; border-radius: 20px; border: 1px solid rgba(245,197,66,.5); touch-action: none; background: #12351f; }
+.shopTitle { margin: 0; color: #ffd75e; }
+.shopBanner { width: 100%; height: 150px; object-fit: cover; border-radius: 18px; border: 1px solid rgba(245,197,66,.5); }
+.bonusText { color: #8dff6a; font-weight: 800; text-align: center; }
+#shopScreen h3 { color: #ffd75e; margin: 18px 0 8px; }
+.shopItem { display: flex; align-items: center; gap: 12px; background: #1d1710; border: 1px solid #3a2c16; border-radius: 16px; padding: 12px; margin: 8px 0; }
+.shopItem .swatch { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex: none; border: 1px solid rgba(255,255,255,.25); }
+.shopItem .grow { flex: 1; min-width: 0; }
+.shopItem strong { display: block; }
+.shopItem small { color: #cbbd9d; }
+.buyBtn { border: 0; border-radius: 999px; padding: 10px 13px; background: linear-gradient(180deg, #8dff6a, #25b83a); color: #062b0d; font-weight: 900; white-space: nowrap; }
+.buyBtn.gem { background: linear-gradient(180deg, #9be2ff, #1d9bf0); color: #04263d; }
+.buyBtn.equip { background: linear-gradient(180deg, #ffe27a, #f5a623); color: #241600; }
+.buyBtn:disabled { background: #3a2c16; color: #ffd75e; }
+.buyBtn.cant { opacity: .55; }
 #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(80px); background: #fff3c4; color: #241600; font-weight: 800; padding: 12px 16px; border-radius: 999px; opacity: 0; transition: .25s; z-index: 20; max-width: 92vw; text-align: center; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.coinPop { position: fixed; z-index: 30; color: #ffd75e; font-weight: 900; font-size: 22px; pointer-events: none; animation: popUp 1s ease-out forwards; text-shadow: 0 2px 8px #000; }
-@keyframes popUp { to { transform: translateY(-80px); opacity: 0; } }

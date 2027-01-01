@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Sheru Boss: Lion Tycoon</title>
+<title>Sheru Boss: Car Cash Run</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,71 +13,60 @@
       <img src="assets/sheru-face.jpg" alt="Sheru Boss">
       <div>
         <strong>SHERU BOSS</strong>
-        <span id="homeLevel">Lv. 1 Small Restaurant</span>
+        <span>Car Cash Run</span>
       </div>
     </div>
-    <div class="coins">₹ <span id="coinCount">500</span></div>
+    <div class="pills">
+      <div class="pill cash">₹ <span id="cashCount">0</span></div>
+      <div class="pill gem">💎 <span id="diamondCount">0</span></div>
+    </div>
   </header>
 
   <section id="homeScreen" class="screen active">
     <div class="hero">
-      <img src="assets/home.jpg" alt="Sheru Boss home">
+      <img src="assets/home.jpg" alt="Sheru Boss">
       <div class="heroText">
-        <p class="tag">FROM DISH WASHING TO BOSS</p>
-        <h1>LION<br>TYCOON</h1>
-        <p>Restaurant run cheyyi. Cash collect cheyyi. Empire kattuu.</p>
+        <p class="tag">ROAD మీద CASH COLLECT చెయ్యి</p>
+        <h1>CAR<br>CASH RUN</h1>
+        <p>Cash, diamonds collect చేసి cars, బట్టలు, rich items కొనుక్కో.</p>
       </div>
     </div>
-    <button id="playBtn" class="playBtn">▶ PLAY</button>
+    <button id="playBtn" class="playBtn">▶ DRIVE</button>
+    <button id="shopBtn" class="shopBtn">🛒 BOSS SHOP</button>
     <div class="homeCards">
-      <div class="miniCard"><span>🍽️</span><strong>Restaurant</strong><small>Income earn cheyyi</small></div>
-      <div class="miniCard"><span>🔨</span><strong>Upgrade</strong><small>Kitchen, staff penchu</small></div>
-      <div class="miniCard"><span>🏆</span><strong>Auction</strong><small>Next update</small></div>
+      <div class="miniCard"><span>🚗</span><strong>Cars</strong><small>Sports, Gold car</small></div>
+      <div class="miniCard"><span>👔</span><strong>బట్టలు</strong><small>Boss suits</small></div>
+      <div class="miniCard"><span>👑</span><strong>Rich Items</strong><small>Chain, crown</small></div>
     </div>
+    <p id="bestText" class="bestText"></p>
+    <p class="howto">ఎలా ఆడాలి: finger drag చేసి car ని left, right move చెయ్యి. Cash 💵, diamonds 💎 collect చెయ్యి. Cones 🚧 తగలకుండా చూసుకో.</p>
     <button id="resetBtn" class="resetBtn">Reset save</button>
   </section>
 
   <section id="gameScreen" class="screen">
-    <div class="restaurantHero">
-      <img src="assets/restaurant.jpg" alt="Sheru Boss restaurant">
-      <button id="backBtn" class="backBtn">←</button>
-      <div class="placeBox">
-        <span id="levelText">Lv. 1</span>
-        <strong id="placeName">Small Restaurant</strong>
-        <small id="incomeText">₹10 / sec</small>
-      </div>
+    <div class="hud">
+      <button id="backBtn" class="hudBtn">←</button>
+      <div class="hudBox">🏁 <span id="distText">0</span> m</div>
+      <div class="hudBox gold">+₹<span id="runCashText">0</span></div>
     </div>
+    <canvas id="gameCanvas" width="420" height="640"></canvas>
+    <p class="howto">Finger drag చేసి car move చెయ్యి 👆</p>
+  </section>
 
-    <div class="collectBox">
-      <div>
-        <small>Cash ready</small>
-        <strong>₹<span id="pendingText">0</span></strong>
-      </div>
-      <button id="collectBtn">COLLECT</button>
+  <section id="shopScreen" class="screen">
+    <div class="hud">
+      <button id="shopBackBtn" class="hudBtn">←</button>
+      <h2 class="shopTitle">🛒 Boss Shop</h2>
     </div>
-
-    <div class="progressWrap">
-      <div class="progressLabel"><span>Next upgrade progress</span><span id="progressText">0%</span></div>
-      <div class="progress"><div id="progressFill"></div></div>
-    </div>
-
-    <button id="upgradeBtn" class="upgradeCard">
-      <span class="icon">🍳</span>
-      <span class="grow"><strong>Upgrade Kitchen</strong><small id="upgradeInfo">Lv. 1 → 2, income perugutundi</small></span>
-      <span class="cost">₹<span id="upgradeCost">100</span></span>
-    </button>
-
-    <button id="staffBtn" class="upgradeCard">
-      <span class="icon">🦊</span>
-      <span class="grow"><strong>Hire Staff</strong><small id="staffInfo">Staff 0, okkokkaru +₹6/sec</small></span>
-      <span class="cost">₹<span id="staffCost">150</span></span>
-    </button>
-
-    <button id="auctionBtn" class="auctionCard">
-      <img src="assets/auction.jpg" alt="Auction event">
-      <span class="grow"><strong>Auction Battle</strong><small>Goat Boss, Elephant Boss tho bid battle</small></span>
-      <span class="lock">🔒 NEXT</span>
-    </button>
+    <img class="shopBanner" src="assets/runner.jpg" alt="Sheru driving">
+    <p id="bonusText" class="bonusText"></p>
+    <h3>🚗 Cars</h3>
+    <div id="carList"></div>
+    <h3>👔 బట్టలు</h3>
+    <div id="outfitList"></div>
+    <h3>👑 Rich Items</h3>
+    <div id="itemList"></div>
+    <p class="howto">Rich items కొంటే road మీద cash value పెరుగుతుంది. Crown మాత్రం diamonds తో special.</p>
   </section>
 
   <div id="toast"></div>

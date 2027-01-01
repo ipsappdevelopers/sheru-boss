@@ -1,15 +1,15 @@
 # TASKS.md
 
-Muse ki okko task matrame ivvandi. Full project malli explain cheyyakandi.
+Muse ki okko task matrame ivvandi.
 
-## Task 1: Auction screen
-Auction Battle screen add cheyyi. Goat Boss, Elephant Boss rivals. Bid button, timer, current bid. Gelisthe coins reward. Other files avasaram lenantha varaku touch cheyyaku. Build result matrame cheppu.
+## Task 1: Traffic cars
+Road meeda opposite nunchi vache traffic cars add cheyyi. Tagilithe crash. Cones lane lone ravali, anni lanes block avvakudadu.
 
-## Task 2: Tables upgrade
-Restaurant lo tables upgrade card add cheyyi. Level perigethe income perugutundi. Save avvali.
+## Task 2: Levels
+Distance batti level system: 500m ki level up, speed, cash value perugutundi. Level up popup.
 
-## Task 3: Daily reward
-Daily reward popup add cheyyi. Rojuki okkasari coins.
+## Task 3: Sound
+Engine sound, cash collect sound, crash sound. Mute button.
 
 ## Task 4: Android wrap
-Ee web game ni Android app ga wrap cheyyadaniki best free method cheppu. Mundu plan matrame, code tarvata.
+Ee web game ni Android app ga wrap cheyyadaniki best free method plan cheppu.
